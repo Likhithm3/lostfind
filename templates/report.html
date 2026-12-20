@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Create a report{% endblock %}
+{% block content %}
+<section class="page-hero compact-hero"><div class="eyebrow dark-eyebrow">HELP YOUR CAMPUS COMMUNITY</div><h1>Make a report<span class="heading-spark">✳</span></h1><p>Share a few details so the right person can find their way back to their belongings.</p></section>
+<section class="form-shell">
+  <form method="post" enctype="multipart/form-data" class="report-form" id="reportForm">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <div class="form-section-title"><span>01</span><div><h2>What happened?</h2><p>Tell the community what you're reporting.</p></div></div>
+    <div class="form-grid">
+      <label class="field full"><span>Report type <b>*</b></span><div class="type-choice">
+        <label class="choice-card"><input type="radio" name="item_type" value="Lost" required {% if form.get('item_type')=='Lost' or request.args.get('kind')=='Lost' %}checked{% endif %}><span class="choice-icon">⌕</span><strong>I lost an item</strong><small>Help me find it</small></label>
+        <label class="choice-card"><input type="radio" name="item_type" value="Found" required {% if form.get('item_type')=='Found' or request.args.get('kind')=='Found' %}checked{% endif %}><span class="choice-icon">✦</span><strong>I found an item</strong><small>Help me return it</small></label>
+      </div></label>
+      <label class="field"><span>Item name <b>*</b></span><input name="title" maxlength="100" required placeholder="e.g. Blue water bottle" value="{{ form.get('title','') }}"></label>
+      <label class="field"><span>Category <b>*</b></span><select name="category" required><option value="">Choose category</option>{% for cat in categories %}<option {% if form.get('category')==cat %}selected{% endif %}>{{ cat }}</option>{% endfor %}</select></label>
+      <label class="field full"><span>Description <b>*</b></span><textarea name="description" rows="4" maxlength="1000" required placeholder="Add colour, brand, identifying details, or anything useful...">{{ form.get('description','') }}</textarea><small class="field-hint">Avoid sharing sensitive personal information or full ID numbers.</small></label>
+      <label class="field"><span>Last seen / found at <b>*</b></span><select name="location" required><option value="">Choose campus location</option>{% for loc in locations %}<option {% if form.get('location')==loc %}selected{% endif %}>{{ loc }}</option>{% endfor %}</select></label>
+      <label class="field"><span>Date <b>*</b></span><input type="date" name="event_date" required max="{{ today }}" value="{{ form.get('event_date','') }}"></label>
+      <label class="field full"><span>Item photo <small>(optional · JPG, PNG or WEBP · max 5 MB)</small></span><input type="file" name="image" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="file-input"><small class="field-hint">A clear photo can help identify the item. Do not upload private documents.</small></label>
+    </div>
+    <div class="form-divider"></div>
+    <div class="form-section-title"><span>02</span><div><h2>How can someone reach you?</h2><p>Your contact details are shown on this report so the owner can coordinate with you.</p></div></div>
+    <div class="form-grid">
+      <label class="field"><span>Your name <b>*</b></span><input name="contact_name" maxlength="80" required placeholder="Your name" value="{{ form.get('contact_name','') }}"></label>
+      <label class="field"><span>College email <b>*</b></span><input type="email" name="contact_email" maxlength="120" required placeholder="you@college.edu" value="{{ form.get('contact_email','') }}"></label>
+      <label class="field full"><span>Phone number <small>(optional)</small></span><input name="contact_phone" maxlength="25" placeholder="Optional contact number" value="{{ form.get('contact_phone','') }}"></label>
+    </div>
+    <div class="privacy-note"><span>🔒</span><p><strong>Campus community reminder</strong><br>Only post items connected to this college campus. Never share passwords, OTPs, full ID numbers, or other sensitive information. Verify ownership before handing over an item.</p></div>
+    <div class="form-actions"><a class="cancel-link" href="{{ url_for('index') }}">Cancel</a><button class="btn btn-primary" type="submit">Publish report <span>↗</span></button></div>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}<script>document.getElementById('reportForm').addEventListener('submit', function(){const b=this.querySelector('button[type=submit]');b.disabled=true;b.textContent='Publishing…';});</script>{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Find what matters{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-orb orb-one"></div><div class="hero-orb orb-two"></div>
+  <div class="hero-content">
+    <div class="eyebrow"><span class="pulse"></span> YOUR CAMPUS, CONNECTED</div>
+    <h1>Lost something?<br><span>Let’s bring it back.</span></h1>
+    <p class="hero-copy">A misplaced item doesn't have to stay missing. Search campus reports, share what you've found, and help your community reconnect.</p>
+    <form class="search-bar" action="{{ url_for('index') }}" method="get">
+      <span class="search-icon">⌕</span><input type="search" name="q" value="{{ q }}" placeholder="Search for a wallet, ID card, headphones..." aria-label="Search items">
+      <button type="submit">Search <span>→</span></button>
+    </form>
+    <div class="hero-actions"><a class="btn btn-light" href="{{ url_for('report') }}?kind=Lost">I lost something <span>↗</span></a><a class="btn btn-outline-light" href="{{ url_for('report') }}?kind=Found">I found something <span>↗</span></a></div>
+  </div>
+  <div class="hero-sticker sticker-top">✨ <b>Good people.</b><br>Good campus.</div>
+  <div class="hero-sticker sticker-bottom">🤝 Community-powered</div>
+</section>
+<section class="stats-section">
+  <div class="stats-grid">
+    <div class="stat"><span class="stat-icon violet">▣</span><div><strong>{{ stats.total }}</strong><small>Total reports</small></div></div>
+    <div class="stat"><span class="stat-icon coral">⌕</span><div><strong>{{ stats.lost }}</strong><small>Still missing</small></div></div>
+    <div class="stat"><span class="stat-icon teal">✓</span><div><strong>{{ stats.found }}</strong><small>Found items</small></div></div>
+    <div class="stat"><span class="stat-icon gold">♡</span><div><strong>{{ stats.resolved }}</strong><small>Resolved</small></div></div>
+  </div>
+</section>
+<section class="listing-section" id="browse">
+  <div class="section-heading"><div><div class="eyebrow dark-eyebrow">THE COMMUNITY BOARD</div><h2>Campus item board <span class="heading-spark">✳</span></h2><p>Every report is a chance to make someone's day.</p></div><a class="text-link" href="{{ url_for('report') }}">Post a report <span>↗</span></a></div>
+  <form class="filter-bar" method="get" action="{{ url_for('index') }}">
+    <label class="filter-search"><span>⌕</span><input name="q" value="{{ q }}" placeholder="Search items or locations"></label>
+    <select name="type" aria-label="Filter by type"><option value="">All reports</option><option value="Lost" {% if selected_type=='Lost' %}selected{% endif %}>Lost</option><option value="Found" {% if selected_type=='Found' %}selected{% endif %}>Found</option></select>
+    <select name="category" aria-label="Filter by category"><option value="">All categories</option>{% for cat in categories %}<option value="{{ cat }}" {% if selected_category==cat %}selected{% endif %}>{{ cat }}</option>{% endfor %}</select>
+    <select name="status" aria-label="Filter by status"><option value="Open" {% if selected_status=='Open' %}selected{% endif %}>Open reports</option><option value="Resolved" {% if selected_status=='Resolved' %}selected{% endif %}>Resolved</option><option value="All" {% if selected_status=='All' %}selected{% endif %}>All statuses</option></select>
+    <button class="filter-submit" type="submit">Apply filters</button>
+  </form>
+  {% if items %}
+  <div class="item-grid">
+    {% for item in items %}
+    <article class="item-card">
+      <a class="item-image" href="{{ url_for('item_detail', item_id=item.id) }}">
+        {% if item.image_filename %}<img src="{{ url_for('static', filename='uploads/' + item.image_filename) }}" alt="{{ item.title }}">{% else %}<div class="image-placeholder {{ 'lost-placeholder' if item.item_type=='Lost' else 'found-placeholder' }}"><span>{{ '⌕' if item.item_type=='Lost' else '✦' }}</span><small>{{ item.category }}</small></div>{% endif %}
+        <span class="type-pill {{ item.item_type|lower }}">{{ item.item_type }}</span>
+      </a>
+      <div class="item-body">
+        <div class="item-meta"><span>{{ item.category }}</span><span class="status-dot {{ item.status|lower }}">{{ item.status }}</span></div>
+        <h3><a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.title }}</a></h3>
+        <p class="item-description">{{ item.description }}</p>
+        <div class="item-location">⌖ {{ item.location }} <span>·</span> {{ item.event_date }}</div>
+        <a class="card-link" href="{{ url_for('item_detail', item_id=item.id) }}">View details <span>→</span></a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state"><div class="empty-icon">✦</div><h3>No reports found just yet</h3><p>Try changing your filters, or be the first to add a report.</p><a class="btn btn-primary" href="{{ url_for('report') }}">Create a report <span>↗</span></a></div>
+  {% endif %}
+</section>
+<section class="community-banner"><div class="banner-icon">💜</div><div><h2>Small acts make a big difference.</h2><p>Found something? Take a moment to report it. The owner might be looking for it right now.</p></div><a class="btn btn-light" href="{{ url_for('report') }}?kind=Found">Share a found item ↗</a></section>
+{% endblock %}

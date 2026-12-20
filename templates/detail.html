@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}
+<section class="detail-wrap">
+  <a href="{{ url_for('index') }}" class="back-link">← Back to item board</a>
+  <div class="detail-card">
+    <div class="detail-visual">
+      {% if item.image_filename %}<img src="{{ url_for('static', filename='uploads/' + item.image_filename) }}" alt="{{ item.title }}">{% else %}<div class="detail-placeholder"><span>✦</span><p>{{ item.category }}</p></div>{% endif %}
+    </div>
+    <div class="detail-content">
+      <div class="detail-badges"><span class="type-pill {{ item.item_type|lower }}">{{ item.item_type }}</span><span class="status-dot {{ item.status|lower }}">{{ item.status }}</span></div>
+      <div class="eyebrow dark-eyebrow">{{ item.category }}</div>
+      <h1>{{ item.title }}</h1>
+      <p class="detail-description">{{ item.description }}</p>
+      <div class="detail-facts"><div><span>⌖</span><p><small>Campus location</small><strong>{{ item.location }}</strong></p></div><div><span>◷</span><p><small>Date reported for</small><strong>{{ item.event_date }}</strong></p></div><div><span>▤</span><p><small>Posted on</small><strong>{{ item.created_at[:10] }}</strong></p></div></div>
+      <div class="contact-panel"><div class="contact-heading"><span>👋</span><div><strong>Contact the reporter</strong><small>Coordinate a safe campus handover.</small></div></div><p><b>{{ item.contact_name }}</b></p><a href="mailto:{{ item.contact_email }}">{{ item.contact_email }}</a>{% if item.contact_phone %}<p class="phone-line">{{ item.contact_phone }}</p>{% endif %}</div>
+      {% if item.status == 'Open' and current_user and (current_user.role == 'admin' or item.user_id == current_user.id) %}<form method="post" action="{{ url_for('resolve_item', item_id=item.id) }}" class="resolve-form" onsubmit="return confirm('Mark this report as resolved?');"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn btn-primary">✓ Mark as resolved</button><small>Use this once the item has been returned or the search is complete.</small></form>{% elif item.status == 'Resolved' %}<div class="resolved-note">✓ This report has been marked as resolved.</div>{% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

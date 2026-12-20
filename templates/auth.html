@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Create student account' if mode == 'register' else 'Log in' }}{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="eyebrow dark-eyebrow">CAMPUSFIND ACCOUNT</div><h1>{{ 'Join CampusFind' if mode == 'register' else 'Welcome back' }}</h1><p>{{ 'Create a student account to report and manage your lost or found items.' if mode == 'register' else 'Log in with your student or administrator account.' }}</p></section>
+<section class="form-shell auth-shell"><form method="post" class="report-form auth-form"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+{% if mode == 'register' %}<label class="field">Full name <b>*</b><input name="full_name" required maxlength="100" autocomplete="name"></label>{% endif %}
+<label class="field">Email address <b>*</b><input type="email" name="email" required autocomplete="email"></label>
+<label class="field">Password <b>*</b><input type="password" name="password" required minlength="8" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}">{% if mode == 'register' %}<small>Use at least 8 characters.</small>{% endif %}</label>
+{% if mode == 'register' %}<label class="field">Confirm password <b>*</b><input type="password" name="confirm_password" required minlength="8" autocomplete="new-password"></label>{% endif %}
+<button class="btn btn-primary auth-submit" type="submit">{{ 'Create student account' if mode == 'register' else 'Log in' }} →</button>
+<p class="auth-switch">{% if mode == 'register' %}Already registered? <a href="{{ url_for('login') }}">Log in</a>{% else %}New student? <a href="{{ url_for('register') }}">Create an account</a>{% endif %}</p>
+</form></section>
+{% endblock %}
