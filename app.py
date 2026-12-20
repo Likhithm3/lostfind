@@ -285,7 +285,11 @@ def not_found(error):
 def file_too_large(error):
     return render_template("error.html", code=413, message="The image is larger than 5 MB. Please choose a smaller image."), 413
 
-if __name__ == "__main__":
+# Initialize database when Render starts Gunicorn
+with app.app_context():
     init_db()
-    print("\\nCampusFind is ready. Open http://127.0.0.1:5000 in your browser.\\n")
+
+
+if __name__ == "__main__":
+    print("\nCampusFind is ready. Open http://127.0.0.1:5000 in your browser.\n")
     app.run(debug=True)
